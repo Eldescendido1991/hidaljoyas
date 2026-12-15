@@ -117,6 +117,11 @@ dialog{border:1px solid var(--line);border-radius:18px;background:var(--panel);c
 dialog::backdrop{background:#0009}
 dialog.sheet{margin:auto auto 0;border-radius:20px 20px 0 0;width:100%;padding-bottom:calc(18px + env(safe-area-inset-bottom))}
 @media(min-width:700px){dialog.sheet{margin:auto;border-radius:18px;width:calc(100% - 20px)}}
+.drop{display:grid;place-items:center;gap:4px;text-align:center;min-height:150px;padding:20px;border:2px dashed var(--line);border-radius:14px;cursor:pointer;background:var(--soft)}
+.drop b{display:inline-block;background:var(--brick);color:#fff;border-radius:10px;padding:12px 22px;font-size:17px}
+.drop span{color:var(--mute);font-size:15px}
+.drop.over{border-color:var(--brick)}
+.drop:focus-within{outline:3px solid var(--brick);outline-offset:2px}
 [hidden]{display:none!important}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
 </style>
@@ -170,7 +175,7 @@ dialog.sheet{margin:auto auto 0;border-radius:20px 20px 0 0;width:100%;padding-b
       <div><span>Gastos</span><strong id="kOut">0 €</strong></div>
       <div><span>Resultado</span><strong id="kSal">0 €</strong></div>
     </div>
-    <div class="acc"><button class="pri" id="pegar">Pegar extracto del banco</button></div>
+    <div class="acc"><button class="pri" id="pegar">Añadir extracto del banco</button></div>
     <div class="card"><h2>¿En qué se ha ido?</h2><div id="grupos"></div></div>
     <div class="card">
       <div class="head"><h2 style="margin:0">Movimientos</h2><small id="movCount"></small></div>
@@ -231,9 +236,9 @@ dialog.sheet{margin:auto auto 0;border-radius:20px 20px 0 0;width:100%;padding-b
     <div class="pasos" id="rPasos"><i></i><i></i><i></i><i></i></div>
     <div id="r1">
       <h1>Paso 1 de 3</h1>
-      <p style="margin-top:10px">Pega los movimientos del banco desde tu última revisión.</p>
-      <p class="sub">Abre la app del banco, copia los movimientos y pégalos. Lo que ya esté apuntado no se duplica.</p>
-      <div class="acc"><button class="pri" id="rPegar">Pegar extracto</button><button data-r="2">No hace falta, siguiente</button></div>
+      <p style="margin-top:10px">Sube el extracto del banco.</p>
+      <p class="sub">Descarga el Excel de movimientos desde la app o la web del banco y súbelo. Lo que ya esté apuntado no se duplica.</p>
+      <div class="acc"><button class="pri" id="rPegar">Subir extracto</button><button data-r="2">No hace falta, siguiente</button></div>
     </div>
     <div id="r2" hidden>
       <h1>Paso 2 de 3</h1>
@@ -303,11 +308,15 @@ dialog.sheet{margin:auto auto 0;border-radius:20px 20px 0 0;width:100%;padding-b
 </dialog>
 
 <dialog id="dlgB">
-  <h2>Pegar movimientos del banco</h2>
+  <h2>Añadir extracto del banco</h2>
   <div id="b1">
-    <p class="sub">Copia las filas del extracto (fecha, concepto, importe) y pégalas aquí. Los gastos en negativo, como los da el banco.</p>
-    <textarea id="bTxt" placeholder="12/12/2026	COMPRA MERCADONA MONTILLA	-34,20"></textarea>
-    <div class="acc"><button type="button" id="bCancel">Cancelar</button><button type="button" class="pri" id="bLeer">Revisar</button></div>
+    <label class="drop" id="bDrop"><input type="file" id="bFile" accept=".xlsx,.xls,.csv,.txt,.ods,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,application/vnd.ms-excel,text/csv" hidden><b>Elegir archivo</b><span>El Excel o CSV que descargas del banco</span></label>
+    <p class="sub" id="bEstado" style="text-align:center;min-height:22px;margin:8px 0 0"></p>
+    <details class="adv"><summary>O pega el texto</summary>
+      <textarea id="bTxt" placeholder="12/12/2026	COMPRA MERCADONA MONTILLA	-34,20"></textarea>
+      <div class="acc"><button type="button" id="bLeer">Revisar texto</button></div>
+    </details>
+    <div class="acc"><button type="button" id="bCancel">Cancelar</button></div>
   </div>
   <div id="b2" hidden>
     <p id="bRes"></p>
@@ -609,29 +618,70 @@ $('rGuardar').onclick=()=>{const v=num($('rLlevo').value);if(v>=0){cfg.meta.ahor
 // ---------- importar banco ----------
 let trasBanco=null;
 function fechaDe(s){s=s.trim();let r=s.match(/^(\d{4})-(\d{1,2})-(\d{1,2})/);if(r)return r[1]+'-'+p2(r[2])+'-'+p2(r[3]);r=s.match(/^(\d{1,2})[\/.-](\d{1,2})[\/.-](\d{2,4})$/);if(r){const y=r[3].length===2?'20'+r[3]:r[3];return y+'-'+p2(r[2])+'-'+p2(r[1])}return null}
-function abrirBanco(cb){trasBanco=cb||null;$('b1').hidden=false;$('b2').hidden=true;$('bTxt').value='';$('dlgB').showModal()}
+function abrirBanco(cb){trasBanco=cb||null;$('b1').hidden=false;$('b2').hidden=true;$('bTxt').value='';$('bFile').value='';$('bEstado').textContent='';$('dlgB').showModal()}
 $('pegar').onclick=()=>abrirBanco();
 $('bCancel').onclick=()=>$('dlgB').close();
 $('bAtras').onclick=()=>{$('b1').hidden=false;$('b2').hidden=true};
 const esDup=x=>movs.some(m=>m.fecha===x.fecha&&m.imp===x.imp&&(m.nota===x.nota||(m.fijo&&m.cat===x.cat)));
-$('bLeer').onclick=()=>{
+// filas -> movimientos. Detecta la fila de cabecera (Fecha / Concepto / Importe) y si no, lo deduce.
+const celda=v=>v instanceof Date?iso(new Date(v.getTime()+12*36e5)):typeof v==='string'?v.trim():v==null?'':v;
+const aNum=v=>typeof v==='number'?v:num(v);
+const esF=v=>typeof v==='string'&&!!fechaDe(v);
+function procesar(rows){
+  rows=rows.map(r=>(r||[]).map(celda));
+  let H=null,hi=-1;
+  for(let i=0;i<Math.min(rows.length,40);i++){const low=rows[i].map(c=>String(c).toLowerCase());const f=low.findIndex(c=>c.includes('fecha'));const im=low.findIndex(c=>/importe|cantidad|amount/.test(c));
+    if(f>=0&&im>=0){H={f,im,co:low.findIndex(c=>/concepto|descrip|movimiento|detalle/.test(c))};hi=i;break}}
   lote=[];let malas=0;
-  $('bTxt').value.split(/\r?\n/).forEach(l=>{if(!l.trim())return;
-    const cs=l.split(/\t|;/).map(x=>x.trim()).filter(x=>x!=='');
-    const fi=cs.findIndex(fechaDe);if(fi<0){malas++;return}
-    let ii=-1;for(let i=cs.length-1;i>=0;i--)if(i!==fi&&!isNaN(num(cs[i]))){ii=i;break}
-    if(ii<0){malas++;return}const imp=num(cs[ii]);if(!imp){malas++;return}
-    const concepto=cs.filter((_,i)=>i!==fi&&i!==ii&&isNaN(num(cs[i]))&&!fechaDe(cs[i])).sort((a,b)=>b.length-a.length)[0]||'';
+  rows.slice(hi+1).forEach(r=>{
+    if(!r.some(c=>c!==''))return;
+    let fecha,imp,concepto;
+    if(H){fecha=fechaDe(String(r[H.f]));imp=aNum(r[H.im]);concepto=H.co>=0?String(r[H.co]):r.filter((c,i)=>i!==H.f&&i!==H.im&&typeof c==='string'&&isNaN(num(c))&&!esF(c)).sort((a,b)=>b.length-a.length)[0]||''}
+    else{const cs=r.filter(c=>c!=='');const fi=cs.findIndex(esF);if(fi<0){malas++;return}fecha=fechaDe(cs[fi]);
+      const ns=cs.map((c,i)=>i!==fi&&!esF(c)&&!isNaN(aNum(c))?i:-1).filter(i=>i>=0);if(!ns.length){malas++;return}
+      imp=aNum(cs[ns.length>=2?ns[ns.length-2]:ns[0]]); // con dos cifras, la última suele ser el saldo
+      concepto=cs.filter((c,i)=>i!==fi&&!ns.includes(i)&&typeof c==='string'&&!esF(c)).sort((a,b)=>b.length-a.length)[0]||''}
+    if(!fecha||!imp||isNaN(imp)){malas++;return}
+    concepto=String(concepto).replace(/\s+/g,' ').trim();
     let[c]=sugerir(concepto);const t=imp<0?'G':'I';if(c!==SIN&&tipoDe(c)!==t)c=SIN;
-    lote.push({fecha:fechaDe(cs[fi]),nota:concepto,imp:Math.round(Math.abs(imp)*100)/100,tipo:t,cat:c,auto:c!==SIN})});
-  if(!lote.length){toast('No encontré movimientos. Revisa que haya fecha e importe.');return}
+    lote.push({fecha,nota:concepto,imp:Math.round(Math.abs(imp)*100)/100,tipo:t,cat:c,auto:c!==SIN})});
+  revisarLote(malas);
+}
+$('bLeer').onclick=()=>procesar($('bTxt').value.split(/\r?\n/).map(l=>l.split(/\t|;/)));
+function csvFilas(txt){
+  const l1=txt.split(/\r?\n/).slice(0,10).join('\n'),sep=[';','\t',','].sort((a,b)=>l1.split(b).length-l1.split(a).length)[0];
+  const rows=[];let row=[],cur='',q=false;
+  for(let i=0;i<txt.length;i++){const ch=txt[i];
+    if(q){if(ch==='"'){if(txt[i+1]==='"'){cur+='"';i++}else q=false}else cur+=ch}
+    else if(ch==='"')q=true;else if(ch===sep){row.push(cur);cur=''}else if(ch==='\n'||ch==='\r'){if(ch==='\r'&&txt[i+1]==='\n')i++;row.push(cur);rows.push(row);row=[];cur=''}else cur+=ch}
+  if(cur||row.length){row.push(cur);rows.push(row)}
+  return rows;
+}
+let xlsxP=null;
+const cargarXlsx=()=>xlsxP||(xlsxP=new Promise((ok,ko)=>{const sc=document.createElement('script');sc.src='https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js';sc.onload=()=>ok(window.XLSX);sc.onerror=()=>{xlsxP=null;ko(new Error('xlsx'))};document.head.appendChild(sc)}));
+async function leerArchivo(f){
+  if(!f)return;$('bEstado').textContent='Leyendo '+f.name+'…';
+  try{
+    const buf=await f.arrayBuffer();let rows;
+    if(/\.(csv|txt)$/i.test(f.name)){let txt;try{txt=new TextDecoder('utf-8',{fatal:true}).decode(buf)}catch(e){txt=new TextDecoder('windows-1252').decode(buf)}rows=csvFilas(txt)}
+    else{const X=await cargarXlsx();const wb=X.read(buf,{type:'array',cellDates:true});
+      rows=wb.SheetNames.map(n=>X.utils.sheet_to_json(wb.Sheets[n],{header:1,raw:true,defval:''})).sort((a,b)=>b.length-a.length)[0]||[]}
+    $('bEstado').textContent='';procesar(rows);
+  }catch(e){$('bEstado').textContent='No pude leer este archivo. Prueba a pegar el texto abajo.'}
+}
+$('bFile').onchange=e=>leerArchivo(e.target.files[0]);
+$('bDrop').ondragover=e=>{e.preventDefault();$('bDrop').classList.add('over')};
+$('bDrop').ondragleave=()=>$('bDrop').classList.remove('over');
+$('bDrop').ondrop=e=>{e.preventDefault();$('bDrop').classList.remove('over');leerArchivo(e.dataTransfer.files[0])};
+function revisarLote(malas){
+  if(!lote.length){$('bEstado').textContent='No encontré movimientos con fecha e importe en este archivo.';toast('No encontré movimientos. Revisa que haya fecha e importe.');return}
   lote.forEach(x=>x.dup=esDup(x));
   const nuevos=lote.filter(x=>!x.dup),sin=nuevos.filter(x=>x.cat===SIN);
-  $('bRes').textContent=`${nuevos.length} movimientos nuevos.`+(sin.length?` Solo tienes que decidir ${sin.length===1?'uno':sin.length}:`:' Todos categorizados solos.')+(lote.length-nuevos.length?` ${lote.length-nuevos.length} ya estaban apuntados.`:'')+(malas?` ${malas} líneas no se entendieron.`:'');
+  $('bRes').textContent=!nuevos.length?`Nada nuevo: ${lote.length===1?'ese movimiento ya estaba apuntado':'los '+lote.length+' movimientos ya estaban apuntados'}.`:`${nuevos.length} movimientos nuevos.`+(sin.length?` Solo tienes que decidir ${sin.length===1?'uno':sin.length}:`:' Todos categorizados solos.')+(lote.length-nuevos.length?` ${lote.length-nuevos.length} ya estaban apuntados.`:'')+(malas?` ${malas} líneas no se entendieron.`:'');
   // solo enseña lo que necesita una decisión
   $('bLista').innerHTML=sin.map(x=>{const i=lote.indexOf(x);return `<div class="mov open" style="background:var(--warn);padding:10px;border-radius:10px;margin-bottom:6px;border:0"><div><div>${esc(x.nota)}</div><small>${esc(x.fecha.slice(8)+'/'+x.fecha.slice(5,7))}</small></div><b>${x.tipo==='G'?'−':'+'}${esc(eur(x.imp))}</b><div class="ops"><select data-i2="${i}" aria-label="Categoría"><option value="${SIN}" selected>Elige categoría…</option>${(x.tipo==='I'?ING:GAS).map(c=>`<option>${esc(c)}</option>`).join('')}</select></div></div>`}).join('');
   $('b1').hidden=true;$('b2').hidden=false;
-};
+}
 $('bLista').onchange=e=>{const s=e.target.closest('[data-i2]');if(!s)return;e.stopPropagation();const x=lote[+s.dataset.i2];x.cat=s.value;x.auto=false;s.closest('.mov').style.background=x.cat===SIN?'var(--warn)':'var(--soft)'};
 $('bOk').onclick=async()=>{
   const nuevos=lote.filter(x=>!x.dup),pend=nuevos.filter(x=>x.cat===SIN).length;
