@@ -14,6 +14,7 @@ Las medidas de esta skill son las del taller de Jesús: no las cambies por tu cu
 4. **Piedras y engastes** con `joyeria-engastes`.
 5. **Detalle y relieve.**
 6. **Auditoría, control visual y exportación** (puntos 4 y 5).
+7. **Orientación e impresión** con `joyeria-impresion-resina`.
 
 Si la pieza se esculpe en ZBrush, la guía es `medallas-relieve-cofrade`; su STL se puede importar en Blender y pasar por los puntos 4 y 5 de esta skill.
 
@@ -40,7 +41,7 @@ Si la pieza se esculpe en ZBrush, la guía es `medallas-relieve-cofrade`; su STL
 - **Sin huecos cerrados:** un vaciado interior sin salida atrapa resina. Ábrelo por el dorso.
 - **Detalle que sobreviva al pulido:** exagera un poco los rasgos y surcos bajos.
 - **Escultura densa:** por encima de unos 600.000 triángulos la auditoría no busca autointersecciones. Reduce la malla con el modificador Decimate sin perder detalle visible.
-- **Orientación, soportes y bebederos:** se deciden en el programa de la impresora con el criterio de Jesús. No los añadas al modelo salvo que lo pida.
+- **Orientación, soportes y bebederos:** no los añadas al modelo salvo que Jesús lo pida. La inclinación, los parámetros y la base sin deformar están en `joyeria-impresion-resina`.
 
 ## 4. Verificación Automática Obligatoria
 Antes de dar por terminado el modelo o exportar `.stl` / `.3mf`:
