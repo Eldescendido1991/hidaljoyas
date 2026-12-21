@@ -22,12 +22,12 @@ Si la pieza se esculpe en ZBrush, la guía es `medallas-relieve-cofrade`; su STL
 - **Ejes y Origen:** Centro geométrico o centro del aro en `(0, 0, 0)`. Vista frontal hacia `-Y`, altura hacia `+Z`.
 - **Medallas, colgantes planos y pins:** excepción. Se modelan tumbados, con el dorso en `Z = 0`, la cara hacia `+Z` y centrados en X e Y. Su cara se ve en `vista_superior`, no en la frontal.
 - **Jerarquía limpia:** Separa cada parte en objetos nombrados (`01_Aro`, `02_Chaton`, `03_Garras`, `04_Relieve`, `99_Piedra_Ref`) dentro de una colección con el nombre de la referencia.
-- **El nombre decide el espesor que exige la auditoría:** usa palabras como `Aro`, `Base`, `Medalla`, `Colgante`, `Cuerpo`, `Chaton`, `Bisel`, `Garras`, `Alambre`, `Asa`, `Reasa`, `Relieve` o `Texto`.
+- **El nombre decide el espesor que exige la auditoría:** usa palabras como `Aro`, `Base`, `Medalla`, `Colgante`, `Cuerpo`, `Chaton`, `Bisel`, `Garras`, `Alambre`, `Granos`, `Asa`, `Reasa`, `Relieve` o `Texto`.
 - **Las partes se solapan, no se rozan:** mete cada una al menos `0.1 mm` dentro de la vecina [orientativo]. Dos caras justo en el mismo plano rompen la unión.
 - **Cortadores booleanos y pruebas:** ocúltalos o ponles prefijo `QA_`. Lo oculto no se audita ni se exporta.
 
 ## 2. Estándares de Fabricación (Plata 925 / Oro 18k)
-- **Espesor mínimo estructural:** `0.85 mm` en cuerpos de anillo y bases de medalla/colgante. Nunca bajar de `0.65 mm` en detalles decorativos.
+- **Espesor mínimo estructural:** `0.85 mm` en cuerpos de anillo y bases de medalla/colgante. Nunca bajar de `0.65 mm` en detalles decorativos. Única excepción: los granos de pavé (ver `joyeria-engastes`).
 - **Alambres y garras:** Diámetro bruto mínimo `0.95 mm` (para quedar en `0.80 mm` tras repaso y pulido).
 - **Asas y reasas (colgantes/medallas):** Grosor mínimo de hilo `1.1 mm` y paso interior mínimo `2.5 mm` para cadenas estándar.
 - **Tallas de anillo (España / Tatum):** Usa la fórmula `Diámetro interior (mm) = (Talla + 40) / π` (ej. Talla 12 = `16.55 mm`, Talla 14 = `17.19 mm`, Talla 16 = `17.83 mm`).

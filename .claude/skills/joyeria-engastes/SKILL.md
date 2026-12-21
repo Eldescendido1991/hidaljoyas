@@ -31,17 +31,20 @@ runpy.run_path(RUTA, init_globals={"OPCIONES": {"tipo": "garras", "garras": 4, "
 - **Engaste en Garras (4 o 6 garras):**
   - El diámetro exterior del círculo de garras debe permitir que la piedra entre en el tercio interior de cada garra (`solape del 30–35%` del diámetro de la garra sobre el filetín).
   - En números: centro de la garra a `radio de la piedra + 0.17 × diámetro de la garra`. Con piedra de `5 mm` y garra de `0.95 mm`, a `2.66 mm` del eje.
+  - El `30–35%` está contrastado con fuentes del oficio. Al cortar el asiento, no pasar nunca del `50%` de la garra.
   - Altura de garra sobre el filetín: dejar `1.2 mm` extra de poste vertical para que el engastador rebaje y doble sobre la corona.
 - **Engaste en Bisel (Chatón cerrado):**
   - Holgura interior del asiento respecto a la piedra: `+0.05 mm` de radio (`+0.10 mm` en diámetro total).
   - Grosor de pared del bisel: `0.75 mm` a `0.90 mm`, sobresaliendo `0.60 mm` por encima del filetín para batir el metal.
   - Apoyo bajo el filetín: `15%` del diámetro de la piedra, con la luz inferior abierta para limpiar y dejar pasar la luz [orientativo].
-- **Pavé y Granos Compartidos (todo [orientativo], pendiente de validar por Jesús):**
-  - Separación entre filetines: `0.15 mm` como mínimo; `0.25 mm` es más seguro en producción.
-  - Grano o garra compartida: `0.45 mm` de diámetro mínimo **ya terminado**; en el modelo, `0.50` a `0.60 mm`. Es menos que los `0.95 mm` de una garra normal y que los `0.65 mm` de detalle: confirma con Jesús que se funde bien, y nombra el objeto `Granos` para que la auditoría lo señale en vez de ocultarlo.
-  - Taladro bajo cada piedra: alrededor del `75%` de su diámetro, pasante si el grosor lo permite.
+- **Pavé y Granos Compartidos (medidas contrastadas; ver `referencias/fuentes-engaste.md`):**
+  - Separación entre filetines: `0.25 mm` por defecto; nunca menos de `0.15 mm`.
+  - Grano: `0.50 mm` de diámetro **en el modelo**; nunca menos de `0.45 mm`. Es la única excepción a los `0.65 mm` de detalle: nombra el objeto `Granos` para que la auditoría aplique su propio mínimo.
+  - Altura del grano sobre el filetín: `0.50` a `0.65 mm`. Más largo se parte al limpiar la cera o la resina.
+  - Taladro bajo cada piedra: del `65%` al `75%` de su diámetro. Si se modela, `0.4 mm` de paso como mínimo y una profundidad de hasta el doble del diámetro; si no cumple, marca el centro y se taladra en metal.
   - Margen de metal a cada lado de la fila: `0.5 mm`.
   - En superficies curvas, orienta cada piedra según la normal y mide la separación en los filetines, que es donde se juntan.
+  - Las fuentes no dan valores propios para plata: antes de la primera serie, funde una muestra pequeña.
 - **Relieves y Medallas:**
   - Base plana posterior perfectamente nivelada en `Z = 0`, con la cara hacia `+Z`.
   - Espesor de la base: `0.85 mm` como mínimo, medido **sin** contar el relieve.
