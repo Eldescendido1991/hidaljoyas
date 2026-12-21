@@ -27,6 +27,7 @@ TIPOS = {"MESH", "CURVE", "SURFACE", "FONT", "META"}
 
 # Espesor minimo en mm segun el nombre del objeto. Gana la primera coincidencia.
 MINIMOS = (
+    (("grano",), 0.45),
     (("garra", "alambre"), 0.95),
     (("reasa", "argolla", "anilla", "asa"), 1.10),
     (("bisel", "chaton"), 0.75),
