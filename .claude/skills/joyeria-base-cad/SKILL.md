@@ -31,7 +31,7 @@ Si la pieza se esculpe en ZBrush, la guía es `medallas-relieve-cofrade`; su STL
 - **Alambres y garras:** Diámetro bruto mínimo `0.95 mm` (para quedar en `0.80 mm` tras repaso y pulido).
 - **Asas y reasas (colgantes/medallas):** Grosor mínimo de hilo `1.1 mm` y paso interior mínimo `2.5 mm` para cadenas estándar.
 - **Tallas de anillo (España / Tatum):** Usa la fórmula `Diámetro interior (mm) = (Talla + 40) / π` (ej. Talla 12 = `16.55 mm`, Talla 14 = `17.19 mm`, Talla 16 = `17.83 mm`).
-- **Contracción de fundición:** Preguntar antes de exportar el STL definitivo si se aplica factor de escalado compensatorio (`+1.5%` a `+2.5%`).
+- **Contracción de fundición:** Preguntar antes de exportar el STL definitivo si se aplica factor de escalado compensatorio (`+1.5%` a `+2.5%`). Valor habitual de Jesús: factor `1.02` (`+2%`); propónselo y espera su confirmación.
 
 ## 3. Modelar para Imprimir y Fundir
 - **Curvas lisas:** aros con 128 segmentos o más; hilos y garras con 32 [orientativo]. Las facetas se ven en el metal pulido.
@@ -70,7 +70,7 @@ Pon siempre `talla` en los anillos. Usa `piezas_separadas: 1` solo si la pieza l
 **Lo que no comprueba:** contrasalidas, paso interior de las asas, altura del relieve, holgura de la piedra y zonas donde se juntan dos partes. Eso se revisa a ojo y con las medidas de `joyeria-engastes`.
 
 ## 5. Exportación
-1. **Pregunta la contracción** (punto 2). El script no exporta sin ella.
+1. **Pregunta la contracción** (punto 2), proponiendo su `+2%` habitual. El script no exporta sin ella. Se escribe en %: el factor `1.02` es `contraccion: 2`.
 2. Ejecuta `scripts/exportar_stl.py`: repite la auditoría, une todas las partes en un solo cuerpo, aplica la contracción y guarda el STL en milímetros. No toca la escena y deja fuera lo que lleve `99_` o `QA_` y lo oculto.
 3. Dile a Jesús la ruta del archivo, la medida final, la contracción aplicada y el peso orientativo.
 

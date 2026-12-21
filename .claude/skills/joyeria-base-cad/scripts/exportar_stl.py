@@ -10,7 +10,8 @@ Uso desde la terminal:
     blender -b pieza.blend -P exportar_stl.py -- contraccion=2.0 talla=14
 
 Opciones (ademas de las de auditar_malla.py):
-    contraccion   OBLIGATORIA, en %. Se pregunta siempre; 0 = sin compensar
+    contraccion   OBLIGATORIA, en %. Se pregunta siempre; 0 = sin compensar.
+                  El factor 1.02 se escribe 2
     salida        ruta del .stl (por defecto, junto al .blend o en la carpeta temporal)
 """
 import os
@@ -173,6 +174,11 @@ def exportar(opciones):
     contraccion = float(str(opciones["contraccion"]).replace(",", ".").rstrip("% "))
     if not 0 <= contraccion <= 10:
         print(f"SIN EXPORTAR: contraccion {contraccion} % fuera de rango. Se escribe en %, por ejemplo 2.0")
+        return fallo
+
+    if 1 < contraccion < 1.1:
+        print(f"SIN EXPORTAR: {contraccion:g} parece un factor de escala, no un porcentaje. "
+              f"Si lo es, escribe contraccion={(contraccion - 1) * 100:g}")
         return fallo
 
     auditoria = AUDITOR["auditar"](opciones)
